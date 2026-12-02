@@ -1,4 +1,4 @@
-const progress = JSON.parse(sessionStorage.getItem("progressData"));
+const progress = JSON.parse(localStorage.getItem("progressData"));
 
 if (progress) {
     document.getElementById("cs-core-text").textContent = `${progress.progress.cs_core}/32 credits`;
