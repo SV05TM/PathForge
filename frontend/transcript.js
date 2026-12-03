@@ -1,26 +1,30 @@
-
 const uploadForm = document.querySelector('.main-content form');
 const uploadButton = uploadForm.querySelector('button');
 
-const ENABLE_BACKEND_UPLOAD = true;
 const UPLOAD_URL = 'http://localhost:3000/api/transcripts';
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-// input file
+// Input file
 const transcriptFile = document.createElement('input');
 transcriptFile.type = 'file';
 transcriptFile.accept = '.pdf,application/pdf';
 transcriptFile.hidden = true;
 uploadForm.appendChild(transcriptFile);
 
-//status message
+// Status message
 const fileStatus = document.createElement('p');
 fileStatus.setAttribute('role', 'status');
 fileStatus.setAttribute('aria-live', 'polite');
 fileStatus.textContent = 'No transcript selected.';
 uploadForm.insertAdjacentElement('afterend', fileStatus);
 
-// button for changing the selected file
+// Transcript review section
+const reviewSection = document.createElement('section');
+reviewSection.className = 'transcript-review';
+reviewSection.hidden = true;
+fileStatus.insertAdjacentElement('afterend', reviewSection);
+
+// Button for changing the selected file
 const changeButton = document.createElement('button');
 changeButton.type = 'button';
 changeButton.textContent = 'Choose Different File';
@@ -29,7 +33,7 @@ uploadForm.appendChild(changeButton);
 
 let selectedFile = null;
 
-// update messages on the page
+// Update messages on the page
 function showStatus(message) {
     fileStatus.textContent = message;
 }
@@ -64,11 +68,244 @@ function resetSelection() {
     changeButton.hidden = true;
 }
 
+function displayTranscriptReview(result) {
+    reviewSection.replaceChildren();
+    reviewSection.hidden = false;
+
+    const reviewedCourses = result.courses.map(course => ({
+        ...course,
+        originalStatus: course.status
+    }));
+
+    const heading = document.createElement('h2');
+    heading.textContent = 'Transcript Review';
+    reviewSection.appendChild(heading);
+
+    const summary = document.createElement('p');
+    reviewSection.appendChild(summary);
+
+    // Get unique completed courses after corrections
+    function getReviewedCourses() {
+        const completed = reviewedCourses
+            .filter(course =>
+                course.status === 'Completed' &&
+                !course.code.includes('----')
+            )
+            .map(course => course.code);
+
+        return [...new Set(completed)];
+    }
+
+    // Update the summary whenever a status changes
+    function updateSummary() {
+        summary.textContent =
+            `${getReviewedCourses().length} completed courses selected | ` +
+            `${result.matchedCourses.length} initial catalog matches | ` +
+            `${result.unknownCourses.length} initially unmatched`;
+    }
+
+    updateSummary();
+
+    const instructions = document.createElement('p');
+    instructions.textContent =
+        'Review your imported courses and correct their status if necessary.';
+    reviewSection.appendChild(instructions);
+
+    const tableContainer = document.createElement('div');
+    tableContainer.className = 'transcript-table-container';
+
+    const table = document.createElement('table');
+    table.className = 'transcript-table';
+
+    const header = table.createTHead().insertRow();
+
+    for (const title of ['Course', 'Grade', 'Credits', 'Status']) {
+        const cell = document.createElement('th');
+        cell.textContent = title;
+        header.appendChild(cell);
+    }
+
+    const tableBody = table.createTBody();
+
+    for (const course of reviewedCourses) {
+        const row = tableBody.insertRow();
+
+        row.insertCell().textContent = course.code;
+        row.insertCell().textContent = course.grade ?? '—';
+        row.insertCell().textContent = course.credits ?? '—';
+
+        const statusCell = row.insertCell();
+
+        // Preserve excluded attempts and unnumbered electives
+       if (course.code.includes('----')) {
+    statusCell.textContent = 'General transfer credit';
+    statusCell.className = 'course-pending';
+    continue;
+}
+
+if (course.status === 'Excluded') {
+    statusCell.textContent = 'Excluded attempt';
+    statusCell.className = 'course-failed';
+    continue;
+}
+
+        // Create editable status dropdown
+        const statusSelect = document.createElement('select');
+        statusSelect.className = 'course-status-select';
+        statusSelect.setAttribute(
+            'aria-label',
+            `Status for ${course.code}`
+        );
+
+        const statuses = [
+            'Completed',
+            'In progress',
+            'Not passed',
+            'Needs review'
+        ];
+
+        for (const status of statuses) {
+            const option = document.createElement('option');
+            option.value = status;
+            option.textContent = status;
+
+            statusSelect.appendChild(option);
+        }
+
+        statusSelect.value = course.status;
+
+        const correction = document.createElement('small');
+        correction.className = 'course-correction';
+
+        statusSelect.addEventListener('change', () => {
+            course.status = statusSelect.value;
+
+            correction.textContent =
+                course.status !== course.originalStatus
+                    ? 'Manually corrected'
+                    : '';
+
+            updateSummary();
+        });
+
+        statusCell.appendChild(statusSelect);
+        statusCell.appendChild(correction);
+    }
+
+    tableContainer.appendChild(table);
+    reviewSection.appendChild(tableContainer);
+
+    if (result.unknownCourses.length > 0) {
+        const unmatched = document.createElement('p');
+
+        unmatched.textContent =
+            'Initially unmatched courses: ' +
+            result.unknownCourses.join(', ');
+
+        reviewSection.appendChild(unmatched);
+    }
+
+    // Reset all manual corrections
+    const resetButton = document.createElement('button');
+    resetButton.type = 'button';
+    resetButton.className = 'reset-transcript';
+    resetButton.textContent = 'Reset Corrections';
+
+    resetButton.addEventListener('click', () => {
+        displayTranscriptReview(result);
+    });
+
+    reviewSection.appendChild(resetButton);
+
+    const confirmationStatus = document.createElement('p');
+    confirmationStatus.setAttribute('role', 'status');
+    reviewSection.appendChild(confirmationStatus);
+
+    // Confirm and recalculate degree progress
+    const confirmButton = document.createElement('button');
+    confirmButton.type = 'button';
+    confirmButton.className = 'confirm-transcript';
+    confirmButton.textContent = 'Confirm & View Degree Progress';
+
+    confirmButton.addEventListener('click', async () => {
+        const completedCourses = getReviewedCourses();
+
+        if (completedCourses.length === 0) {
+            confirmationStatus.textContent =
+                'Please select at least one completed course.';
+            return;
+        }
+
+        confirmButton.disabled = true;
+        resetButton.disabled = true;
+
+        const dropdowns = reviewSection.querySelectorAll('select');
+        dropdowns.forEach(dropdown => dropdown.disabled = true);
+
+        confirmationStatus.textContent =
+            'Recalculating degree progress...';
+
+        try {
+            const response = await fetch(
+                'http://localhost:3000/api/profile',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        courses: completedCourses.join(', ')
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.progress) {
+                throw new Error(
+                    data.error || 'Could not calculate progress.'
+                );
+            }
+
+            localStorage.setItem(
+                'progressData',
+                JSON.stringify({
+                    ...data,
+                    completedCourses: completedCourses,
+                    corrections: reviewedCourses
+                        .filter(course =>
+                            course.status !== course.originalStatus
+                        )
+                        .map(course => ({
+                            code: course.code,
+                            originalStatus: course.originalStatus,
+                            correctedStatus: course.status
+                        }))
+                })
+            );
+
+            window.location.href = 'progress.html';
+
+        } catch (error) {
+            confirmationStatus.textContent =
+                `Error: ${error.message}`;
+        } finally {
+            confirmButton.disabled = false;
+            resetButton.disabled = false;
+            dropdowns.forEach(dropdown => dropdown.disabled = false);
+        }
+    });
+
+    reviewSection.appendChild(confirmButton);
+}
+
 // Handle file selection
 transcriptFile.addEventListener('change', () => {
     const file = transcriptFile.files[0];
 
     if (!file) return;
+
+    reviewSection.hidden = true;
 
     const error = validateTranscript(file);
 
@@ -99,7 +336,6 @@ changeButton.addEventListener('click', () => {
 uploadForm.addEventListener('submit', async (event) => {
     event.preventDefault();
 
-    // First click opens file picker
     if (!selectedFile) {
         transcriptFile.click();
         return;
@@ -112,20 +348,11 @@ uploadForm.addEventListener('submit', async (event) => {
         return;
     }
 
-    // Frontend testing until backend is ready
-    if (!ENABLE_BACKEND_UPLOAD) {
-        showStatus(
-            `PDF validated successfully: ${selectedFile.name}. ` +
-            'Server upload is not connected yet.'
-        );
-        return;
-    }
-
-    showStatus('Uploading transcript...');
+    showStatus('Processing transcript...');
     uploadButton.disabled = true;
+    changeButton.disabled = true;
 
     try {
-        // Backend expects the raw PDF bytes (express.raw), not multipart form data
         const response = await fetch(UPLOAD_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/pdf' },
@@ -138,16 +365,19 @@ uploadForm.addEventListener('submit', async (event) => {
             throw new Error(result.error || 'Upload failed.');
         }
 
-        if (!result.id) {
-            throw new Error('Server did not confirm the upload.');
+        if (!result.progress || !Array.isArray(result.courses)) {
+            throw new Error('Server did not return transcript details.');
         }
 
-        showStatus(`Transcript saved successfully!`);
+        showStatus('Transcript processed successfully!');
+
+        displayTranscriptReview(result);
         resetSelection();
 
     } catch (error) {
         showStatus(`Upload failed: ${error.message}`);
     } finally {
         uploadButton.disabled = false;
+        changeButton.disabled = false;
     }
 });

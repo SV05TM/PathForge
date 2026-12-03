@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>MyStudentHub</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+        <header>
+            <a href="index.html">
+                <img src="logo.png" alt="Pathforge Logo">
+            </a>
+
+            <!-- Navigation to other tabs -->
+            <nav>
+                <!-- Placeholder for Course Catalog -->
+                <a href="mystudenthub.html">MyStudentHub</a>
+                <a href="transcript.html">Upload Transcript</a>
+                <a href="progress.html">View Degree Progress</a>
+                <a href="catalog.html">Course Catalog</a>
+            </nav>
+        </header>
+
+        <!-- Main content area containing the student profile form -->
+        <main>
+            <div class="main-content">
+                <h1>Computer Science Course Catalog</h1>
+                <h3>Browse Computer Science Classes at GMU, and add them to your schedule</h3>
+                <div class="catalog-filters">
+                    <div class="search-box">
+                        <input type="text" id="input-box" placeholder="Search courses by code..." autocomplete="off">
+                        <button id="search-button" type="button">Search</button>
+                        <div class="result" id="result"></div>
+                    </div>
+                    <select id="course-code">
+                        <option value="all">All Classes</option>
+                        <option value="1">100 only</option>
+                        <option value="2">200 only</option>
+                        <option value="3">300 only</option>
+                        <option value="4">400 only</option>
+                    </select>
+                    <select id="course-category">
+                        <option value="all">All Categories</option>
+                        <option value="cs_core">CS Core</option>
+                        <option value="senior_cs">Senior CS</option>
+                        <option value="mathematics">Math</option>
+                        <option value="stats">Statistics</option>
+                        <option value="cs_related">CS Related</option>
+                        <option value="natural_science">Science</option>
+                        <option value="additional_mason_core">Mason Core</option>
+                    </select>
+                </div>
+                <div id="course-results"></div>
+                
+        </main>
+
+        <script src="script.js"></script>
+        <script src="autocomplete.js"></script>
+    </body>
+</html>

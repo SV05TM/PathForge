@@ -128,10 +128,206 @@ button {
     background-color: white;
     border-color: black;
 }
-
 header img {
     display: block;
     margin: 0 auto;
     height: 60px;
     width: auto;
+}
+
+#aiResponse {
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
+.searchbar {
+    width: 100%;
+    position: relative;
+}
+
+.result {
+    background: white;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.result div {
+    padding: 10px;
+    cursor: pointer;
+}
+
+#courses div {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px;
+    margin-top: 5px;
+}
+
+.card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    margin-top: 10px;
+    background: white;
+    border-radius: 6px;
+}
+
+.card button {
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+/* Transcript review section */
+
+.transcript-review {
+    width: 100%;
+    margin-top: 25px;
+    padding: 20px;
+    box-sizing: border-box;
+    background-color: white;
+    border-radius: 10px;
+    color: #333;
+}
+
+.transcript-review h2 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.transcript-review p {
+    font-size: 15px;
+    margin: 15px 0;
+    overflow-wrap: anywhere;
+}
+
+.transcript-table-container {
+    overflow-x: auto;
+    max-height: 450px;
+    overflow-y: auto;
+}
+
+.transcript-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 15px;
+}
+
+.transcript-table th {
+    background-color: #006633;
+    color: white;
+    padding: 12px;
+    text-align: left;
+}
+
+.transcript-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+.transcript-table tr:nth-child(even) {
+    background-color: #f5f5f5;
+}
+
+.course-completed {
+    color: #006633;
+    font-weight: bold;
+}
+
+.course-failed {
+    color: #b22222;
+    font-weight: bold;
+}
+
+.course-pending {
+    color: #8a6500;
+    font-weight: bold;
+}
+
+.confirm-transcript {
+    display: block;
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #006633;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.confirm-transcript:hover {
+    background-color: #004d26;
+}
+
+/* Editable transcript status */
+
+.course-status-select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: white;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.course-status-select:focus {
+    outline: 2px solid #006633;
+}
+
+.course-correction {
+    display: block;
+    color: #8a6500;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.reset-transcript {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    background-color: #eeeeee;
+    color: #333;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.reset-transcript:hover {
+    background-color: #dddddd;
+}
+
+.transcript-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+/* search bar CSS */
+.catalog-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.catalog-filters .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.catalog-filters .search-box input {
+    flex: 1;
+}
+
+.catalog-filters select {
+    width: 100%;
+    padding: 8px;
+    font-size: 14px;
 }
