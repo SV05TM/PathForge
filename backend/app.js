@@ -6,8 +6,6 @@ import {
     parseTranscriptText,
     getCompletedCourses
 } from './transcriptParser.js';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
 
 const app = express();
 app.use(cors());
@@ -62,33 +60,20 @@ app.post("/api/ai", async (req, res) => {
     });
 });
     
-app.post('/api/profile', async (req, res) => {
-    const input = req.body?.courses;
-    const courses = typeof input === "string"
-        ? [...new Set(input.split(",")
-            .map(course => course.trim().toUpperCase().replace(/\s+/g, " "))
-            .filter(Boolean))]
-        : [];
-
-    if (courses.length === 0) {
-        return res.status(400).json({
-            error: "Enter at least one completed course, such as CS 112."
-        });
-    }
+ async function calculateDegreeProgress(courses) {
 
     const [course_list] = await pool.query(
         "SELECT * FROM computer_science WHERE code IN (?)",
         [courses]
     );
 
-    const matchedCodes = new Set(course_list.map(course => course.code));
-    const unknownCourses = courses.filter(code => !matchedCodes.has(code));
+    const matchedCodes = new Set(
+        course_list.map(course => course.code)
+    );
 
-    if (course_list.length === 0) {
-        return res.status(422).json({
-            error: `No courses matched the PathForge catalog. Check: ${unknownCourses.join(", ")}.`
-        });
-    }
+    const unknownCourses = courses.filter(
+        code => !matchedCodes.has(code)
+    );
     let creds = 0;
 
     let categories = {
@@ -132,13 +117,39 @@ app.post('/api/profile', async (req, res) => {
     }
 
 
-    res.json({
-    message: "updated degree progress",
-    progress: categories,
-});
-})
+        return {
+        message: "updated degree progress",
+        progress: categories,
+        matchedCourses: [...matchedCodes],
+        unknownCourses: unknownCourses
+    };
+}
 
-const transcriptFolder = new URL('../../uploads/', import.meta.url);
+app.post('/api/profile', async (req, res) => {
+    const input = req.body?.courses;
+
+    const courses = typeof input === "string"
+        ? [...new Set(input.split(",")
+            .map(course => course.trim().toUpperCase().replace(/\s+/g, " "))
+            .filter(Boolean))]
+        : [];
+
+    if (courses.length === 0) {
+        return res.status(400).json({
+            error: "Enter at least one completed course, such as CS 112."
+        });
+    }
+
+    const result = await calculateDegreeProgress(courses);
+
+    if (result.matchedCourses.length === 0) {
+        return res.status(422).json({
+            error: `No courses matched the PathForge catalog. Check: ${result.unknownCourses.join(", ")}.`
+        });
+    }
+
+    return res.json(result);
+});
 
 app.post(
     '/api/transcripts',
