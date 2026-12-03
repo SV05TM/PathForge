@@ -31,7 +31,16 @@ MYSQL_PASSWORD = yourmysqlpassword
 MYSQL_DATABASE = pathforge
 ```
 
-### 4. Running
+### 4. Setup Patriot AI
+In .env, add these lines of code and replace yourapikey with your Patriot AI API key.
+```bash
+PATRIOT_AI_API_URL=https://apim-n1ai-use-gmun1.azure-api.net/
+PATRIOT_AI_API_KEY=yourapikey
+PATRIOT_AI_MODEL=gpt-4o
+PATRIOT_AI_API_VERSION=2024-10-21
+```
+
+### 5. Running
 run the server using this:
 ```bash
 node app.js

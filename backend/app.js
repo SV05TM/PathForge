@@ -8,6 +8,49 @@ const app = express();
 app.use(cors());
 app.use(express.json())
 
+// Handle AI requests
+app.post("/api/ai", async (req, res) => {
+
+    const url =
+        process.env.PATRIOT_AI_API_URL +
+        "openai/deployments/" +
+        process.env.PATRIOT_AI_MODEL +
+        "/chat/completions?api-version=" +
+        process.env.PATRIOT_AI_API_VERSION;
+
+    const response = await fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "api-key": process.env.PATRIOT_AI_API_KEY
+        },
+        body: JSON.stringify({
+            messages: [
+                {
+                    role: "system",
+                    content: "You are an assistant for undergraduate GMU Computer Science students. Keep responses around under 150 words. Only recommend undergraduate courses."
+                },
+                {
+                    role: "user",
+                    content: req.body.prompt
+                }
+            ]
+        })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        return res.status(502).json({
+            error: "Patriot AI request failed."
+        });
+    }
+
+    res.json({
+        answer: data.choices[0].message.content
+    });
+});
+
 app.post('/api/profile', async (req, res) => {
     const input = req.body?.courses;
     const courses = typeof input === "string"

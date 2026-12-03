@@ -66,9 +66,52 @@
                     <!-- Button for submitting the student profile -->
                     <button type="submit">Create Profile</button>
                 </form>
+
+                <!-- AI Assistance Button -->
+                <button type="button" id="openAI">
+                    Ask PathForge AI
+                </button>
+
+                <!-- AI Assistance Popup -->
+                 <dialog id="aiPopup">
+                    <h2>Pathforge AI Assistant</h2>
+
+                    <p>Select a question to receive personalized assistance.</p>
+
+                    <label for="aiQuestion">Question:</label>
+
+                    <select id="aiQuestion">
+                        <option value="electives">
+                            What electives should I take based on my career interest?
+                        </option>
+
+                        <option value="workload">
+                            What is the difficulty and expected workload of this course?
+                        </option>
+
+                        <option value="prerequisites">
+                            What are the prerequisites for this course?
+                        </option>
+                    </select>
+
+                    <!-- Course input field -->
+                    <div id="courseInput" hidden>
+                        <label for="aiCourse">Course Number</label>
+                        <input type="text" id="aiCourse" placeholder="CS367">
+                    </div>
+
+                    <button type="button" id="askAI">Ask AI</button>
+
+                    <h3>AI Response</h3>
+                    <p id="aiResponse"></p>
+
+                    <button type="button" id="closeAI">Close</button>
+                 </dialog>
+
             </div>
         </main>
 
         <script src="script.js"></script>
+        <script src="ai.js"></script>
     </body>
 </html>

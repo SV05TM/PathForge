@@ -135,3 +135,8 @@ header img {
     height: 60px;
     width: auto;
 }
+
+#aiResponse {
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
