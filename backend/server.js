@@ -9,6 +9,7 @@ const pool = mysql.createPool({
     database: process.env.MYSQL_DATABASE
 }).promise()
 
+
 const [result] = await pool.query("SELECT * FROM computer_science")
 console.log(`Connected. table has ${result.length} rows.`);
 export default pool;

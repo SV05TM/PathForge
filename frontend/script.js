@@ -1,16 +1,15 @@
 const studentForm = document.getElementById("studentForm");
+const errorMessage = document.getElementById("courses-error");
 
 studentForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const errorMessage = document.getElementById("courses-error");
-    errorMessage.textContent = "";
-
     const studentProfile = {
         credits: document.getElementById("credits").value,
-        courses: document.getElementById("courses").value,
+        courses: document.getElementById("completedCourses").value,
         career: document.getElementById("career").value,
         skills: document.getElementById("skills").value
     };
+
 
     try {
         const response = await fetch("http://localhost:3000/api/profile", {

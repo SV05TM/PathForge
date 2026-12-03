@@ -18,6 +18,7 @@
                 <a href="mystudenthub.html">MyStudentHub</a>
                 <a href="transcript.html">Upload Transcript</a>
                 <a href="progress.html">View Degree Progress</a>
+                <a href="catalog.html">Course Catalog</a>
             </nav>
         </header>
 
@@ -37,15 +38,23 @@
                     <!-- Input field for credits -->
                     <label for="credits">Credits Earned:</label>
                     <input type="number" id="credits" name="credits" placeholder="60">
+
+                    <label for="input-box">Completed Courses: </label>
                     
-                    <!-- Input field for taken classes -->
-                    <label for="courses">Completed Courses (required):</label>
-                    <textarea id="courses" name="courses"
-                        placeholder="CS 110, CS 112, MATH 113..."
-                        required aria-describedby="courses-error"></textarea>
-                    <p id="courses-error" role="alert"></p>
+                    <div class="searchbar">
+                        <input
+                            type="text"
+                            id="input-box"
+                            placeholder="Search for a GMU course..."
+                            autocomplete="off"
+                        >
+                        <div class="result" id="result"></div>
+                    </div>
+
+                    <div id="courses"></div>
+
+                    <input type="hidden" id="completedCourses" name="courses">
                                         
-                
 
                     <label for="career">Career Interest:</label>
 
@@ -62,13 +71,54 @@
                     <!-- Input field for skills -->
                     <label for="skills">Skills:</label>
                     <textarea id="skills" name="skills" placeholder="Python, Java, C"></textarea>
+
+                    <p id="courses-error"></p>
                     
                     <!-- Button for submitting the student profile -->
                     <button type="submit">Create Profile</button>
                 </form>
+                <button type="button" id="openAI">
+                    Ask PathForge AI
+                </button>
+                <dialog id="aiPopup">
+                    <h2>Pathforge AI Assistant</h2>
+
+                    <p>Select a question to receive personalized assistance.</p>
+
+                    <label for="aiQuestion">Question:</label>
+
+                    <select id="aiQuestion">
+                        <option value="electives">
+                            What electives should I take based on my career interest?
+                        </option>
+
+                        <option value="workload">
+                            What is the difficulty and expected workload of this course?
+                        </option>
+
+                        <option value="prerequisites">
+                            What are the prerequisites for this course?
+                        </option>
+                    </select>
+
+                    <!-- Course input field -->
+                    <div id="courseInput" hidden>
+                        <label for="aiCourse">Course Number</label>
+                        <input type="text" id="aiCourse" placeholder="CS367">
+                    </div>
+
+                    <button type="button" id="askAI">Ask AI</button>
+
+                    <h3>AI Response</h3>
+                    <p id="aiResponse"></p>
+
+                    <button type="button" id="closeAI">Close</button>
+                 </dialog>
             </div>
         </main>
 
         <script src="script.js"></script>
+        <script src="autocomplete.js"></script>
+        <script src="ai.js"></script>
     </body>
 </html>

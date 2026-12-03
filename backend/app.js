@@ -11,7 +11,57 @@ const app = express();
 app.use(cors());
 app.use(express.json())
 
-async function calculateDegreeProgress(courses) {
+app.get('/api/courses', async(req, res) => {
+        const [courses] = await pool.query (
+            "SELECT code, cs_core, senior_cs, mathematics, stats, cs_related, natural_science, additional_mason_core FROM computer_science ORDER BY code"
+        );
+        res.json(courses);
+    })
+
+app.post("/api/ai", async (req, res) => {
+
+    const url =
+        process.env.PATRIOT_AI_API_URL +
+        "openai/deployments/" +
+        process.env.PATRIOT_AI_MODEL +
+        "/chat/completions?api-version=" +
+        process.env.PATRIOT_AI_API_VERSION;
+
+    const response = await fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "api-key": process.env.PATRIOT_AI_API_KEY
+        },
+        body: JSON.stringify({
+            messages: [
+                {
+                    role: "system",
+                    content: "You are an assistant for undergraduate GMU Computer Science students. Keep responses around under 150 words. Only recommend undergraduate courses."
+                },
+                {
+                    role: "user",
+                    content: req.body.prompt
+                }
+            ]
+        })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        return res.status(502).json({
+            error: "Patriot AI request failed."
+        });
+    }
+
+    res.json({
+        answer: data.choices[0].message.content
+    });
+});
+    
+ async function calculateDegreeProgress(courses) {
+
     const [course_list] = await pool.query(
         "SELECT * FROM computer_science WHERE code IN (?)",
         [courses]
