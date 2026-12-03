@@ -81,7 +81,9 @@ function updateCourses() {
                 });
                 let data = await response.json();
 
-                sessionStorage.setItem("progressData", JSON.stringify(data));
+                
+                localStorage.setItem("progressData", JSON.stringify(data));
+
             } catch (error) {
                 alert("Could not update: " + error.message)
             }
@@ -144,7 +146,7 @@ if (search) {
                     let data = await response.json();
 
                     localStorage.setItem("studentProfile", JSON.stringify(profile));
-                    sessionStorage.setItem("progressData", JSON.stringify(data));
+                    localStorage.setItem("progressData", JSON.stringify(data));
                     window.location.href = "progress.html";
                 } catch (error) {
                     alert("Couldn't update: " + error.message);
